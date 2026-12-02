@@ -1,0 +1,43 @@
+{
+  "name": "beth-fieldwork",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "pnpm validate:content && next build && tsx scripts/interfaces.ts && node scripts/audit.mjs",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "pnpm test:content",
+    "test:content": "node --experimental-strip-types --test scripts/content.test.mjs",
+    "content": "node --experimental-strip-types scripts/publish.mjs",
+    "validate:content": "node --experimental-strip-types scripts/validate-content.mjs"
+  },
+  "dependencies": {
+    "next": "^16.2.6",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "gray-matter": "^4.0.3",
+    "markdown-it": "^14.1.0",
+    "katex": "^0.16.22",
+    "@fontsource/instrument-serif": "^5.2.0",
+    "@fontsource/dm-sans": "^5.2.0",
+    "@fontsource/ibm-plex-mono": "^5.2.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/markdown-it": "^14",
+    "@types/katex": "^0.16",
+    "tsx": "^4.20",
+    "eslint": "^9",
+    "eslint-config-next": "^16.2.6",
+    "playwright-core": "^1.56"
+  },
+  "type": "module"
+}

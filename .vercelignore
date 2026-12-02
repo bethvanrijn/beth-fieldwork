@@ -1,0 +1,7 @@
+.git
+.drafts
+.env*
+artifacts
+node_modules
+.next
+out

@@ -1,0 +1,106 @@
+.atlas-instrument {
+  --atlas-ink: #292d26;
+  --atlas-rule: #aba995;
+  --atlas-accent: #9a351f;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  color: var(--atlas-ink);
+  background: #f1eedf;
+  border: 1px solid var(--atlas-rule);
+}
+.atlas-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.atlas-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.85rem;
+  padding: 0.53rem 0.83rem;
+  border-top: 1px solid var(--atlas-rule);
+  color: var(--atlas-ink);
+  font:
+    500 0.78rem/1.25 ui-monospace,
+    "Courier New",
+    monospace;
+}
+.atlas-signature {
+  font-weight: 650;
+}
+.atlas-seed {
+  color: #555848;
+  white-space: nowrap;
+}
+.atlas-reseed,
+.atlas-reset {
+  appearance: none;
+  color: var(--atlas-ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.atlas-reseed {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0 0.2rem;
+}
+.atlas-reseed:hover,
+.atlas-reset:hover {
+  color: var(--atlas-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.atlas-instrument :focus-visible {
+  outline: 2px solid var(--atlas-accent);
+  outline-offset: 3px;
+}
+.atlas-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1.3rem;
+  padding: 1rem;
+  border-top: 1px solid var(--atlas-rule);
+  font:
+    500 0.85rem/1.5 ui-monospace,
+    monospace;
+}
+.atlas-controls > div {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.atlas-controls label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3em 0.7em;
+  justify-content: space-between;
+}
+.atlas-controls output {
+  color: #555848;
+}
+.atlas-controls input {
+  width: 100%;
+  margin: 0.6rem 0 0;
+  accent-color: var(--atlas-accent);
+  cursor: pointer;
+}
+.atlas-reset {
+  border-color: var(--atlas-rule);
+  min-height: 2.4rem;
+  padding: 0.3rem 0.7rem;
+}
+@media (max-width: 460px) {
+  .atlas-caption {
+    padding: 0.4rem 0.6rem;
+    gap: 0.3rem 0.6rem;
+  }
+}
