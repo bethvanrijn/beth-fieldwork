@@ -76,6 +76,10 @@ export default function Home() {
           <h2>Currently exploring</h2>
           <p>{entries("now")[0]?.description}</p>
           <LinkLine href="/now">From my desk</LinkLine>
+          <nav className="product-links" aria-label="Live projects">
+            <a href="https://ruleledger.bethbot.app">Ruleledger</a>
+            <a href="https://doglang.bethbot.app">DogLang</a>
+          </nav>
           <div className="motto">
             <span>Alles is avontuur.</span>
             <small>Everything is an adventure.</small>

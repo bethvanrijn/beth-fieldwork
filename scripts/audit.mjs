@@ -13,7 +13,7 @@ function files(dir) {
 }
 const output = files(root);
 const site = new URL(
-  process.env.SITE_URL || "https://beth-fieldwork.vercel.app",
+  process.env.SITE_URL || "https://bethbot.dev",
 );
 const cache = new Map();
 function contents(path) {

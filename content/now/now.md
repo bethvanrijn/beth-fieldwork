@@ -1,7 +1,7 @@
 ---
 title: Now
 description: What happens when two simple waves occupy the same patch of paper?
-date: '2026-12-01'
+date: '2026-12-03'
 tags: [Current work]
 status: published
 links: []
@@ -21,3 +21,7 @@ A football pool taught me to keep the result of a match separate from the result
 ## Next
 
 I want to test [the forgotten quote](/ventures/quote-followup) by watching a shop owner find the last three estimates they sent. That conversation is still ahead of me.
+
+## On the new domains
+
+[Ruleledger](https://ruleledger.bethbot.app) compares WAF rule changes across domains. [DogLang](https://doglang.bethbot.app) explores how much meaning a sequence of dog pictures can carry. Both have working demos.

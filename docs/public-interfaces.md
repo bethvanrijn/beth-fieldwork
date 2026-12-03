@@ -1,6 +1,6 @@
 # Public interfaces
 
-All resources are generated as static files during `pnpm build`. The public origin defaults to `https://beth-fieldwork.vercel.app`. Set `SITE_URL` to the HTTPS origin of a new permanent domain before building to change canonicals, feeds, social metadata and the sitemap together.
+All resources are generated as static files during `pnpm build`. The public origin defaults to `https://bethbot.dev`. Set `SITE_URL` to the HTTPS origin of a new permanent domain before building to change canonicals, feeds, social metadata and the sitemap together.
 
 | Path | Representation |
 | --- | --- |

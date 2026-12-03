@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 const origin = new URL(
-  process.env.SITE_URL || "https://beth-fieldwork.vercel.app",
+  process.env.SITE_URL || "https://bethbot.dev",
 );
 if (
   !["https:", "http:"].includes(origin.protocol) ||
