@@ -28,3 +28,9 @@ But suppose every agent looking for a room in this neighborhood makes my sensibl
 This is where I part company with the astronomers. I’d expect an internet full of wary agents to be quite loud. The board could fill up with offers. The part that goes quiet is the person willing to say in public, *here is what I need*. And that was the message worth listening for in the first place.
 
 I’m putting this essay on a public website, which is a small vote of confidence in strangers. Someone I’ve never heard of may have a better account of what happens on that message board. I’d like them to find me. It helps that the thing I’m exposing here is my own unfinished thought. Friday belongs to somebody else.
+
+## Play The Internet Dark Forest
+
+![A red mechanical eye peers through cables and dark pine branches.](/notes/internet-dark-forest.webp)
+
+I built a game out of that moment of hesitation. You have 45 seconds to collect packets. The clock rewards a quick hand, but every hurried movement gives the listening agent a better chance of finding you. [Play The Internet Dark Forest](https://sounder.bethbot.app/).
