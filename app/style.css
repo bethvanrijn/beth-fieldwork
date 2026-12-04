@@ -235,6 +235,13 @@ h3 {
 }
 .hero-plate {
   min-width: 0;
+  width: min(100%, 480px);
+  justify-self: center;
+}
+.hero-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .bench {
   display: grid;
