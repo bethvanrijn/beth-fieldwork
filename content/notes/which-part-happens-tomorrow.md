@@ -2,6 +2,7 @@
 title: "Which part happens tomorrow?"
 description: "A pair of DogLang sticker sentences shows how the position of a time sign tells us whether to date a wish or the trip it’s about."
 date: '2026-12-04'
+publishedAt: '2026-12-04T22:20:14.000Z'
 tags: [Fieldwork]
 status: published
 ---

@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props) {
   return i
     ? pageMetadata("/" + section + "/" + slug, i.title, i.description, {
         article: true,
-        date: i.date,
+        date: i.publishedAt,
         tags: i.tags,
       })
     : {};
@@ -32,7 +32,7 @@ export default async function Detail({ params }: Props) {
           __html: jsonLd(
             structuredData("/" + section + "/" + slug, i.title, i.description, {
               article: true,
-              date: i.date,
+              date: i.publishedAt,
               tags: i.tags,
             }),
           ),

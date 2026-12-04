@@ -4,6 +4,7 @@ description: >-
   I gave two translators a grammar made of dog pictures. One found a way to say
   rain that only it could understand.
 date: '2026-12-04'
+publishedAt: '2026-12-04T11:21:06.000Z'
 tags:
   - Language
   - DogLang

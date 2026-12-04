@@ -110,6 +110,13 @@ test("only explicit promotion makes a draft public, editing leaves the live vers
       entries().map((item) => item.slug),
       ["small-question"],
     );
+    for (const [slug, hour] of [["aaa-earlier", "09"], ["zzz-later", "18"]]) {
+      fs.writeFileSync(
+        path.join(root, "content/notes", slug + ".md"),
+        source.replace("status:", `publishedAt: '2026-12-01T${hour}:00:00.000Z'\nstatus:`),
+      );
+    }
+    assert.deepEqual(entries("notes").map((item) => item.slug), ["zzz-later", "aaa-earlier"]);
   } finally {
     process.chdir(previous);
   }

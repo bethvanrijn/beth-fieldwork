@@ -79,6 +79,13 @@ if (Object.hasOwn(actions, action)) {
   const source = fs.readFileSync(draft, "utf8");
   parseEntry(source, section, slug);
   const { data, content } = matter(source);
+  if (section === "notes") {
+    if (fs.existsSync(live)) {
+      data.publishedAt = parseEntry(fs.readFileSync(live, "utf8"), section, slug).publishedAt;
+    } else {
+      data.publishedAt = new Date().toISOString();
+    }
+  }
   const ready = matter.stringify(content, { ...data, status: "published" });
   parseEntry(ready, section, slug);
   const temp = live + "." + randomUUID() + ".tmp";

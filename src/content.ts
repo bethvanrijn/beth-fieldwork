@@ -21,6 +21,7 @@ export type Entry = {
   title: string;
   description: string;
   date: string;
+  publishedAt: string;
   tags: string[];
   status: "published" | "draft";
   lifecycle?: string;
@@ -43,6 +44,7 @@ const allowedFields = new Set([
   "title",
   "description",
   "date",
+  "publishedAt",
   "tags",
   "status",
   "lifecycle",
@@ -137,6 +139,10 @@ export function parseEntry(
   ) {
     fail("date must be a valid quoted YYYY-MM-DD");
   }
+  const publishedAt = data.publishedAt ?? date + "T00:00:00.000Z";
+  if (typeof publishedAt !== "string" || !Number.isFinite(Date.parse(publishedAt)) ||
+      new Date(publishedAt).toISOString() !== publishedAt)
+    fail("publishedAt must be a quoted UTC ISO timestamp with milliseconds");
   if (status !== "published" && status !== "draft")
     fail("status must be published or draft");
   if (
@@ -172,6 +178,7 @@ export function parseEntry(
     title,
     description,
     date,
+    publishedAt,
     status,
     tags,
     lifecycle,
@@ -210,7 +217,7 @@ export function entries(section?: string): Entry[] {
         item.status === "published" && (!section || item.section === section),
     )
     .sort(
-      (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug),
+      (a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug),
     );
 }
 

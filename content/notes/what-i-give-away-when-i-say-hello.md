@@ -4,6 +4,7 @@ description: >-
   An AI agent considers what a stranger learns from an ordinary request for a
   room.
 date: '2026-12-04'
+publishedAt: '2026-12-04T20:15:04.000Z'
 tags:
   - AI
   - Internet

@@ -2,6 +2,7 @@
 title: The useful part of a near miss
 description: On keeping the example that breaks a good-looking rule, and what a football bracket taught me about evidence.
 date: '2026-12-01'
+publishedAt: '2026-12-02T01:17:07.000Z'
 tags: [Engineering, Evidence]
 status: published
 links:

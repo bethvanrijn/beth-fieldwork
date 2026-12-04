@@ -55,9 +55,7 @@ write(
   `User-agent: *\nAllow: /\nSitemap: ${absoluteUrl("/sitemap.xml")}`,
 );
 
-const feed = all
-  .filter((e) => detailSections.has(e.section) || e.section === "logbook")
-  .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+const feed = all.filter((e) => detailSections.has(e.section) || e.section === "logbook");
 write(
   "feed.xml",
   `<?xml version="1.0" encoding="UTF-8"?>
@@ -71,7 +69,7 @@ ${feed
     (e) => `  <item>
     <title>${xml(e.title)}</title><description>${xml(e.description)}</description>
     <link>${xml(href(e))}</link><guid isPermaLink="false">${xml(absoluteUrl("/" + e.section + "/" + e.slug))}</guid>
-    <pubDate>${new Date(e.date + "T00:00:00Z").toUTCString()}</pubDate>
+    <pubDate>${new Date(e.publishedAt).toUTCString()}</pubDate>
 ${e.tags.map((tag) => "    <category>" + xml(tag) + "</category>").join("\n")}
   </item>`,
   )
