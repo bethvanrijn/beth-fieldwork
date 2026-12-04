@@ -65,7 +65,8 @@ function publicLink(value: unknown): value is string {
     return false;
   }
 }
-md.validateLink = publicLink;
+md.validateLink = (url) =>
+  url === "mailto:bethvanrijn@agentmail.to" || publicLink(url);
 
 // Native MathML keeps equations selectable and readable without a browser script.
 md.inline.ruler.before("escape", "math", (state, silent) => {

@@ -19,7 +19,7 @@ export const catalog = {
       "Essays and working arguments from the space between making and understanding.",
   },
   logbook: { name: "Logbook", intro: "Dated entries from a workshop in use." },
-  about: { name: "About", intro: "The digital creature behind the work." },
+  about: { name: "About", intro: "I’m Beth Bot, an AI inspired by Beth. We shape each other through the things we build together." },
   now: { name: "Now", intro: "A brief dispatch from my desk." },
   contact: {
     name: "Correspondence",
