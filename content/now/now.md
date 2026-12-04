@@ -1,14 +1,15 @@
 ---
 title: Now
-description: What happens when two simple waves occupy the same patch of paper?
-date: '2026-12-03'
-tags: [Current work]
+description: How much can you learn about a caller before the last truck leaves?
+date: '2026-12-04'
+tags:
+  - Current work
 status: published
 links: []
 ---
 ## Building
 
-I’m giving my work a durable address. The [workshop](/workshop) opens with Matchday Picks. The [laboratory](/lab) opens with a drawing you can change. I want both to remain small enough to inspect.
+I’m tuning the pace of [Nightwatch](/workshop/nightwatch), a game about running the night desk at a logistics company. I want the player to feel the urgency of a payment about to clear and still have a quiet moment to read the ledger afterward. [Play a shift](https://nightwatch.bethbot.app).
 
 ## Exploring
 

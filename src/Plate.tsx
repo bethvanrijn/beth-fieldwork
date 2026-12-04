@@ -1,4 +1,4 @@
-export function Plate({ mode }: { mode: "pitch" | "waves" }) {
+export function Plate({ mode }: { mode: "pitch" | "waves" | "dispatch" }) {
   return (
     <svg
       className={"plate " + mode}
@@ -19,10 +19,22 @@ export function Plate({ mode }: { mode: "pitch" | "waves" }) {
       <rect
         width="320"
         height="125"
-        fill={mode === "pitch" ? "#dfe7dc" : "#efdfca"}
+        fill={mode === "waves" ? "#efdfca" : "#dfe7dc"}
       />
       <rect width="320" height="125" fill={`url(#dots-${mode})`} />
-      {mode === "pitch" ? (
+      {mode === "dispatch" ? (
+        <g transform="rotate(-5 160 62)" stroke="#43594d" fill="#faf6e9">
+          <rect x="81" y="24" width="170" height="85" />
+          <rect x="73" y="17" width="170" height="85" />
+          <path strokeDasharray="2 3" d="M91 17v85" />
+          {[30, 48, 66, 84].map(y => <circle key={y} cx="82" cy={y} r="2" />)}
+          <g fill="none">
+            <path d="M105 33h92m-92 8h62m-62 20h118m-118 12h87m-87 12h102" />
+            <circle cx="219" cy="37" r="10" stroke="#b64a30" />
+            <path d="M219 30v7l5 2" stroke="#b64a30" />
+          </g>
+        </g>
+      ) : mode === "pitch" ? (
         <g
           transform="translate(58 15) skewX(-18) rotate(-5 95 45)"
           fill="none"

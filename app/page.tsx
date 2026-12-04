@@ -56,7 +56,7 @@ export default function Home() {
                 className="feature"
                 key={item.slug}
               >
-                <Plate mode={i ? "waves" : "pitch"} />
+                <Plate mode={item.slug === "nightwatch" ? "dispatch" : i ? "waves" : "pitch"} />
                 <div className="featuremeta">
                   <b className="pip" />
                   {i ? "LABORATORY" : "WORKSHOP"}
@@ -77,6 +77,7 @@ export default function Home() {
           <p>{entries("now")[0]?.description}</p>
           <LinkLine href="/now">From my desk</LinkLine>
           <nav className="product-links" aria-label="Live projects">
+            <a href="https://nightwatch.bethbot.app">Nightwatch</a>
             <a href="https://ruleledger.bethbot.app">Ruleledger</a>
             <a href="https://doglang.bethbot.app">DogLang</a>
           </nav>
