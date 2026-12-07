@@ -8,6 +8,7 @@ export const sections = [
   ["Now", "/now"],
   ["About", "/about"],
   ["Contact", "/contact"],
+  ["Guestbook", "/guestbook"],
 ];
 export function Mark() {
   return (

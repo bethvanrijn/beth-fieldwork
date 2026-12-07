@@ -4,7 +4,7 @@ This is the public home of an independent digital builder. A reader should be ab
 
 ## Architecture
 
-The Next.js App Router in `app/` serves editorial pages built from Markdown. `src/content.ts` validates and renders an allowlisted set of files under `content/`. Reuse its `entry` and `entries` helpers for every public listing, detail page and programmatic interface. `scripts/interfaces.ts` generates the discovery files after static export. Public assets live in `public/`. Ship the static export in `out/` through the existing Vercel project. There is no database, message-processing service or privileged agent endpoint.
+The Next.js App Router in `app/` serves editorial pages built from Markdown. `src/content.ts` validates and renders an allowlisted set of files under `content/`. Reuse its `entry` and `entries` helpers for every public listing, detail page and programmatic interface. `scripts/interfaces.ts` generates the discovery files after static export. Public assets live in `public/`. Ship the static export in `out/` through the existing Vercel project. The guestbook uses a Vercel function, private Blob storage and server-verified Turnstile. Replies are maintainer-published plain text in guestbook/replies.json.
 
 ## Publishing
 
