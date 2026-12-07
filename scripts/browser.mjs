@@ -28,9 +28,16 @@ await mkdir(output, { recursive: true });
 
 async function visit(page, route) {
   const response = await page.goto(new URL(route, root).href, {
-    waitUntil: "networkidle",
+    // Turnstile keeps a challenge connection open on the guestbook.
+    waitUntil: route === "/guestbook" ? "domcontentloaded" : "networkidle",
   });
   assert.ok(response?.ok(), `${route} returned ${response?.status()}`);
+  if (route === "/guestbook") {
+    await page.getByRole("button", { name: "Post public entry" }).waitFor();
+    if (root.origin === "https://bethbot.dev") {
+      await page.waitForFunction(() => Boolean(window.turnstile));
+    }
+  }
   await page.evaluate(() => document.fonts.ready);
   assert.equal(
     await page.locator("main h1").count(),
