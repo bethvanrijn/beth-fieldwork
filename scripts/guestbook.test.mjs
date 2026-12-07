@@ -63,3 +63,33 @@ test("write checks fail closed before storage", async (t) => {
     assert.equal(res.code, 403);
   }
 });
+
+test("reply publication requires the dedicated credential and an exact entry target", async (t) => {
+  const previous = process.env.GUESTBOOK_REPLY_KEY;
+  process.env.GUESTBOOK_REPLY_KEY = "x".repeat(48);
+  t.after(() => {
+    if (previous === undefined) delete process.env.GUESTBOOK_REPLY_KEY;
+    else process.env.GUESTBOOK_REPLY_KEY = previous;
+  });
+  const res = {
+    setHeader() {},
+    status(code) {
+      this.code = code;
+      return this;
+    },
+    json() {},
+    end() {},
+  };
+  const headers = { "content-type": "application/json" };
+  await guestbook({ method: "PATCH", headers, body: {} }, res);
+  assert.equal(res.code, 403);
+  await guestbook(
+    {
+      method: "PATCH",
+      headers: { ...headers, authorization: "Bearer " + "x".repeat(48) },
+      body: { id: "invalid", target: "elsewhere", reply: "Hello" },
+    },
+    res,
+  );
+  assert.equal(res.code, 400);
+});

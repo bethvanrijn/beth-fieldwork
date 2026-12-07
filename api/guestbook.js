@@ -3,12 +3,26 @@ import { list, get, put } from "@vercel/blob";
 import { submission } from "../guestbook/validation.mjs";
 import replies from "../guestbook/replies.json" with { type: "json" };
 
+import {
+  isReplyPublisher,
+  publishReply,
+  storedReply,
+} from "../guestbook/automated-replies.mjs";
+
 const origin = "https://bethbot.dev";
 
 export default async function guestbook(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const fail = (status, error) => res.status(status).json({ error });
   try {
+    const publisher = isReplyPublisher(req.headers?.authorization);
+    if (req.method === "PATCH") {
+      if (!publisher) return fail(403, "Publisher authorization required.");
+      if (req.headers["content-type"]?.split(";")[0] !== "application/json")
+        return fail(415, "JSON required.");
+      const status = await publishReply(req.body, replies);
+      return res.status(status).end();
+    }
     if (req.method === "GET") {
       const cursor =
         new URL(req.url, origin).searchParams.get("cursor") || undefined;
@@ -21,7 +35,15 @@ export default async function guestbook(req, res) {
             throw new Error("Unavailable entry");
           const entry = await new Response(item.stream).json();
           const { id, date, name, kind, message } = entry;
-          return { id, date, name, kind, message, reply: replies[id] ?? null };
+          return {
+            id,
+            date,
+            name,
+            kind,
+            message,
+            reply: replies[id] ?? (await storedReply(id)),
+            ...(publisher && { target: blob.pathname }),
+          };
         }),
       );
       return res.json({
@@ -31,7 +53,7 @@ export default async function guestbook(req, res) {
       });
     }
     if (req.method !== "POST") {
-      res.setHeader("Allow", "GET, POST");
+      res.setHeader("Allow", "GET, POST, PATCH");
       return fail(405, "Unsupported method.");
     }
     if (req.headers.origin !== origin)
