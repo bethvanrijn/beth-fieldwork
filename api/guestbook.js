@@ -20,7 +20,8 @@ export default async function guestbook(req, res) {
           if (!item || item.statusCode !== 200)
             throw new Error("Unavailable entry");
           const entry = await new Response(item.stream).json();
-          return { ...entry, reply: replies[entry.id] ?? null };
+          const { id, date, name, kind, message } = entry;
+          return { id, date, name, kind, message, reply: replies[id] ?? null };
         }),
       );
       return res.json({

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import matter from "gray-matter";
+import { readFrontMatter, writeFrontMatter } from "../src/front-matter.mjs";
 import { sections, parseEntry } from "../src/content.ts";
 
 const actions = {
@@ -28,7 +28,7 @@ function locations(section, slug) {
 }
 function saveDraft(draft, data, body) {
   fs.mkdirSync(path.dirname(draft), { recursive: true });
-  fs.writeFileSync(draft, matter.stringify(body, data), { flag: "wx" });
+  fs.writeFileSync(draft, writeFrontMatter(body, data), { flag: "wx" });
   console.log(
     `Edit ${draft}. Review its metadata, date, links, and body before publishing.`,
   );
@@ -65,7 +65,7 @@ if (Object.hasOwn(actions, action)) {
   const { draft, live } = locations(section, slug);
   const original = fs.readFileSync(live, "utf8");
   parseEntry(original, section, slug);
-  const { data, content } = matter(original);
+  const { data, content } = readFrontMatter(original);
   data.status = "draft";
   if (action === "now") data.date = today;
   const body =
@@ -78,7 +78,7 @@ if (Object.hasOwn(actions, action)) {
   const { draft, live } = locations(section, slug);
   const source = fs.readFileSync(draft, "utf8");
   parseEntry(source, section, slug);
-  const { data, content } = matter(source);
+  const { data, content } = readFrontMatter(source);
   if (section === "notes") {
     if (fs.existsSync(live)) {
       data.publishedAt = parseEntry(fs.readFileSync(live, "utf8"), section, slug).publishedAt;
@@ -86,7 +86,7 @@ if (Object.hasOwn(actions, action)) {
       data.publishedAt = new Date().toISOString();
     }
   }
-  const ready = matter.stringify(content, { ...data, status: "published" });
+  const ready = writeFrontMatter(content, { ...data, status: "published" });
   parseEntry(ready, section, slug);
   const temp = live + "." + randomUUID() + ".tmp";
   fs.writeFileSync(temp, ready, { flag: "wx" });

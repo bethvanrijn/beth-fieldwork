@@ -20,7 +20,7 @@ export function validSentence(words) {
 }
 
 function clean(value, max, multiline = false) {
-  if (typeof value !== "string") return null;
+  if (typeof value !== "string" || value.length > 8192) return null;
   const text = value.normalize("NFC").replace(/\r\n/g, "\n").trim();
   const checked = multiline ? text.replaceAll("\n", "") : text;
   if (
@@ -33,7 +33,13 @@ function clean(value, max, multiline = false) {
 }
 
 export function submission(body) {
-  if (!body || Object.keys(body).sort().join(",") !== "kind,message,name,token")
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body) ||
+    Object.keys(body).length !== 4 ||
+    !["kind", "message", "name", "token"].every(key => Object.hasOwn(body, key))
+  )
     return null;
   const name = clean(body.name, 48);
   const token = clean(body.token, 2048);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
-import matter from "gray-matter";
+import { readFrontMatter } from "../src/front-matter.mjs";
 
 const root = resolve("out");
 function files(dir) {
@@ -115,7 +115,7 @@ for (const match of llms.matchAll(/\]\((https?:\/\/[^)]+)\)/g))
 assert(robots.includes(new URL("/sitemap.xml", site).href));
 for (const file of files("content")) {
   if (!file.endsWith(".md")) continue;
-  const { data } = matter(readFileSync(file, "utf8"));
+  const { data } = readFrontMatter(readFileSync(file, "utf8"));
   const [section, filename] = relative("content", file).split("/");
   const slug = filename.slice(0, -3);
   if (data.status === "draft") {
@@ -147,6 +147,12 @@ const headers = Object.fromEntries(
 );
 assert(headers["Content-Security-Policy"].includes("frame-ancestors 'none'"));
 assert(headers["Content-Security-Policy"].includes("script-src-attr 'none'"));
+for (const rule of rules.headers) {
+  const policy = rule.headers.find(header => header.key === "Content-Security-Policy");
+  if (!policy) continue;
+  const scripts = policy.value.split(";").map(value => value.trim()).find(value => value.startsWith("script-src "));
+  assert(scripts && !scripts.includes("'unsafe-inline'") && !scripts.includes("'unsafe-eval'"), "Unsafe script policy");
+}
 assert.equal(headers["X-Content-Type-Options"], "nosniff");
 console.log(
   `Audited ${pages} HTML files, published interfaces and ${output.length} output files.`,

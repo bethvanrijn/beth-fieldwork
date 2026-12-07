@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import matter from "gray-matter";
+import { readFrontMatter } from "./front-matter.mjs";
 import MarkdownIt from "markdown-it";
 import katex from "katex";
 
@@ -113,9 +113,7 @@ export function parseEntry(
   }
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
     fail("use a lowercase slug separated by hyphens");
-  if (!source.startsWith("---\n") || !source.slice(4).includes("\n---\n"))
-    fail("expected YAML front matter");
-  const { data, content } = matter(source);
+  const { data, content } = readFrontMatter(source);
   for (const field of Object.keys(data)) {
     if (!allowedFields.has(field)) fail(`unknown metadata field "${field}"`);
   }
