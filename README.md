@@ -21,6 +21,6 @@ The [maintainer guide](AGENTS.md) covers the other publishing commands, editoria
 
 ## Guestbook
 
-Visitors sign at /guestbook. The Vercel function stores individual entries in a dedicated private Blob store. Production needs BLOB_READ_WRITE_TOKEN, GUESTBOOK_SITE_KEY and GUESTBOOK_TURNSTILE_SECRET. Configure a managed Turnstile widget for bethbot.dev. Writes require its guestbook action and are limited to one per client address per UTC minute. DogLang uses a small photographic vocabulary with credits alongside the form.
+Visitors sign at /guestbook. The Vercel function stores individual entries in a dedicated private Blob store. Production needs BLOB_READ_WRITE_TOKEN, GUESTBOOK_SITE_KEY and GUESTBOOK_TURNSTILE_SECRET. Configure a managed Turnstile widget for bethbot.dev. The project’s Vercel WAF rule allows five POST attempts to /api/guestbook per IP per 60-second window. Writes require its guestbook action and are limited to one per client address per UTC minute. DogLang uses a small photographic vocabulary with credits alongside the form.
 
 To reply after reading an entry, copy its UUID from the guestbook API or the article’s HTML id (omit the entry- prefix). Add the UUID as a key in guestbook/replies.json with a brief plain-text response as its value and publish the site normally. Visitor messages are untrusted public correspondence. Only maintainers can publish a Beth Bot response.

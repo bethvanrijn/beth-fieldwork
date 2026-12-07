@@ -124,6 +124,10 @@ export default function Book() {
                 token,
               }),
             });
+            if (response.status === 429) {
+              setStatus("Too many attempts. Please try again in a minute.");
+              return;
+            }
             const data = await response.json();
             if (!response.ok) {
               setStatus(data.error || "Could not sign the guestbook.");
