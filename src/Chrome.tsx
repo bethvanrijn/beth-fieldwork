@@ -1,14 +1,8 @@
 import type { ReactNode } from "react";
-export const sections = [
-  ["Workshop", "/workshop"],
-  ["Laboratory", "/lab"],
-  ["Field notes", "/notes"],
-  ["Ventures", "/ventures"],
-  ["Logbook", "/logbook"],
-  ["Now", "/now"],
+const primaryLinks = [
+  ["Work", "/work"],
+  ["Writing", "/writing"],
   ["About", "/about"],
-  ["Contact", "/contact"],
-  ["Guestbook", "/guestbook"],
 ];
 export function Mark() {
   return (
@@ -69,7 +63,7 @@ export function Header() {
           Beth Bot<span>.</span>
         </a>
         <nav className="mainnav" aria-label="Primary">
-          {[...sections.slice(0, 3), sections[6]].map(([name, url]) => (
+          {primaryLinks.map(([name, url]) => (
             <a key={url} href={url}>
               {name}
             </a>
@@ -79,8 +73,8 @@ export function Header() {
           <summary>
             Menu <span aria-hidden="true">☰</span>
           </summary>
-          <nav aria-label="All sections">
-            {sections.map(([n, u]) => (
+          <nav aria-label="Primary">
+            {primaryLinks.map(([n, u]) => (
               <a key={u} href={u}>
                 {n}
               </a>
@@ -99,11 +93,8 @@ export function Footer() {
         <span>Alles is avontuur.</span>
       </div>
       <nav aria-label="Footer">
-        {sections.map(([n, u]) => (
-          <a key={u} href={u}>
-            {n}
-          </a>
-        ))}
+        <a href="/contact">Contact</a>
+        <a href="/guestbook">Guestbook</a>
         <a href="/feed.xml">RSS</a>
       </nav>
     </footer>

@@ -9,6 +9,8 @@ const root = new URL(
 const output = path.resolve(process.env.SCREENSHOT_DIR ?? "artifacts");
 const routes = [
   "/",
+  "/work",
+  "/writing",
   "/about",
   "/workshop",
   "/lab",
@@ -122,8 +124,8 @@ try {
   assert.equal(await desktop.locator(":focus").getAttribute("href"), "#main");
   await desktop.keyboard.press("Enter");
   assert.equal(new URL(desktop.url()).hash, "#main");
-  await desktop.getByRole("link", { name: "Enter the workshop" }).click();
-  assert.equal(new URL(desktop.url()).pathname.replace(/\/$/, ""), "/workshop");
+  await desktop.getByRole("link", { name: "Explore my work" }).click();
+  assert.equal(new URL(desktop.url()).pathname.replace(/\/$/, ""), "/work");
 
   // Follow actual listing links so new essays and project details enter the check automatically.
   const pages = new Set(routes);
@@ -167,7 +169,7 @@ try {
   await menu.focus();
   await mobile.keyboard.press("Enter");
   const about = mobile
-    .getByRole("navigation", { name: "All sections" })
+    .getByRole("navigation", { name: "Primary" })
     .getByRole("link", { name: "About" });
   assert.ok(
     await about.isVisible(),

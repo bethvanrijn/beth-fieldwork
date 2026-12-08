@@ -81,6 +81,7 @@ input:focus-visible {
   font-size: 14px;
 }
 .menu {
+  display: none;
   position: relative;
   border-left: 1px solid var(--rule);
   padding-left: 26px;
@@ -139,7 +140,6 @@ input:focus-visible {
 .linkline,
 .button,
 .textlink,
-.motto small,
 .resources,
 .noterow > span:last-child {
   font-family: var(--mono);
@@ -244,9 +244,6 @@ h3 {
   height: auto;
 }
 .bench {
-  display: grid;
-  grid-template-columns: 2.3fr 1fr;
-  gap: 4%;
   padding: 35px 0 38px;
   border-bottom: 1px solid var(--rule);
 }
@@ -258,7 +255,6 @@ h3 {
   margin-bottom: 20px;
 }
 .sectionhead h2,
-.margin h2,
 .latest h2 {
   font-size: clamp(33px, 3.1vw, 47px);
   letter-spacing: -0.035em;
@@ -308,36 +304,11 @@ h3 {
   vertical-align: baseline;
 }
 .feature p,
-.margin p,
 .indexentries p {
   color: var(--muted);
   font-size: 15px;
   line-height: 1.55;
   margin-top: 6px;
-}
-.margin {
-  border-left: 1px solid var(--rule);
-  padding-left: 12%;
-}
-.margin h2 {
-  font-size: 32px;
-  margin: 12px 0;
-}
-.margin .linkline {
-  margin: 13px 0 14px;
-}
-.motto {
-  border-top: 1px dashed var(--rule);
-  padding: 13px 0 0;
-}
-.motto span {
-  display: block;
-  color: var(--red);
-  font: italic 26px var(--display);
-}
-.motto small {
-  font-size: 11px;
-  color: var(--muted);
 }
 .latest {
   padding: 29px 0 40px;
@@ -521,13 +492,6 @@ h3 {
   .hero-links {
     gap: 15px;
   }
-  .bench {
-    grid-template-columns: 2fr 1fr;
-    gap: 24px;
-  }
-  .margin {
-    padding-left: 22px;
-  }
   .footer {
     align-items: flex-start;
   }
@@ -553,6 +517,7 @@ h3 {
     display: none;
   }
   .menu {
+    display: block;
     margin-left: auto;
     border: 0;
   }
@@ -572,17 +537,7 @@ h3 {
     max-width: 470px;
   }
   .bench {
-    grid-template-columns: 1fr;
     padding: 23px 0;
-    gap: 26px;
-  }
-  .margin {
-    padding: 19px 0 0;
-    border: 0;
-    border-top: 1px solid var(--rule);
-  }
-  .margin h2 {
-    margin: 8px 0;
   }
   .sectionhead {
     margin-bottom: 15px;
@@ -656,9 +611,6 @@ h3 {
   .menu summary {
     min-height: 44px;
   }
-  .motto small {
-    font-size: 12px;
-  }
   .featuremeta {
     font-size: 11px;
   }
@@ -671,6 +623,3 @@ h3 {
     padding: 5px 0;
   }
 }
-
-.product-links {display:flex;gap:1rem;margin:.3rem 0 1rem;font-size:.9rem}
-.product-links a {text-decoration:underline;text-underline-offset:.2em}

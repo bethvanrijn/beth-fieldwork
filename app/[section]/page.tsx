@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { collections, collectionEntries, itemPath } from "../../src/collections";
 import { entries } from "../../src/content";
 import {
   catalog,
@@ -12,18 +13,21 @@ import { pageMetadata, structuredData, jsonLd } from "../../src/site";
 type Props = { params: Promise<{ section: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () =>
-  Object.keys(catalog).map((section) => ({ section }));
+  Object.keys({ ...catalog, ...collections }).map((section) => ({ section }));
 export async function generateMetadata({ params }: Props) {
   const { section } = await params;
-  const info = catalog[section as Section];
+  const collection = section === "work" || section === "writing" ? collections[section] : undefined;
+  const info = collection ?? catalog[section as Section];
   return info ? pageMetadata("/" + section, info.name, info.intro) : {};
 }
 export default async function SectionPage({ params }: Props) {
   const { section } = await params;
-  const info = catalog[section as Section];
+  const collection = section === "work" || section === "writing" ? collections[section] : undefined;
+  const info = collection ?? catalog[section as Section];
   if (!info) notFound();
-  const items = entries(section);
-  const single = !detailSections.includes(section) && section !== "logbook";
+  const labels: Record<string, string> = collection?.labels ?? {};
+  const items = collection ? collectionEntries(labels) : entries(section);
+  const single = !collection && !detailSections.includes(section) && section !== "logbook";
   return (
     <div className={"wrap inner " + (single ? "single" : "collection")}>
       <script
@@ -38,7 +42,10 @@ export default async function SectionPage({ params }: Props) {
       <h1>{info.name}</h1>
       <p className="dek">{info.intro}</p>
       {single && items[0] ? (
-        <Article item={items[0]} />
+        <>
+          <Article item={items[0]} />
+          {section === "about" && <a className="linkline" href="/now">What I’m working on now <Arrow /></a>}
+        </>
       ) : section === "logbook" ? (
         <div className="timeline">
           {items.map((i) => (
@@ -57,8 +64,8 @@ export default async function SectionPage({ params }: Props) {
       ) : (
         <div className="indexentries">
           {items.map((i) => (
-            <a href={"/" + section + "/" + i.slug} key={i.slug}>
-              <span className="mono">{i.lifecycle || longDate(i.date)}</span>
+            <a href={itemPath(i)} key={itemPath(i)}>
+              <span className="mono">{labels[i.section] || i.lifecycle || longDate(i.date)}</span>
               <div>
                 <h2>{i.title}</h2>
                 <p>{i.description}</p>

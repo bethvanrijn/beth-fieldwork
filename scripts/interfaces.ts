@@ -35,6 +35,8 @@ function write(path: string, value: string) {
 }
 
 const urls = [
+  "/work",
+  "/writing",
   "/guestbook",
   "/",
   ...sections.map((s) => "/" + s),
