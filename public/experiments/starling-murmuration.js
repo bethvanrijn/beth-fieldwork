@@ -8,7 +8,7 @@
   const play = root.querySelector('[data-play]');
   const turn = root.querySelector('[data-turn]');
   const status = root.querySelector('[role=status]');
-  const W = 900, H = 540, count = 8400, tau = 2 * Math.PI;
+  const W = 900, H = 540, count = 14400, tau = 2 * Math.PI;
   const {sin, cos, sqrt, exp, floor} = Math;
   let seed = 91432;
   function random() {
@@ -87,7 +87,7 @@
     const u=(random()+random()+random()-1.5)/1.5;
     const radius=sqrt(-2*Math.log(.01+.99*random())), angle=tau*random();
     birds.push({u,v:radius*cos(angle),z:radius*sin(angle),phase:tau*random(),
-      group:i<count*.7?0:1,size:.72+random()*.66,x:0,y:0,vx:0,vy:0});
+      group:i<count*.7?0:1,size:1.02+random()*.79,x:0,y:0,vx:0,vy:0});
   }
   let t=0, pulse=null, paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cell=12, cols=Math.ceil(W/cell)+2, rows=Math.ceil(H/cell)+2;
@@ -104,21 +104,41 @@
       density[j]++; sumX[j]+=b.x; sumY[j]+=b.y; flowX[j]+=b.vx; flowY[j]+=b.vy;
     }
     for(const b of birds) {
-      const g=b.group, u=b.u, v=b.v, z=b.z;
-      const s=t*.46+g*2.3;
-      // A banking sheet has depth. Viewed edge-on, many individual birds overlap.
-      const bank=1.18*sin(s*.9+u*3.5)+.85*u;
-      const across=v*(29+10*cos(u*5-s))*(1-.38*Math.abs(u));
-      const depth=z*(6+2*sin(s+u*3));
-      const transverse=across*cos(bank)+depth*sin(bank);
-      const along=across*sin(bank)-depth*cos(bank);
-      let x,y;
-      if (!g) {
-        x=432+105*sin(s*.62)+u*(213+38*cos(s)) + 47*sin(u*4.4-s) + .66*along;
-        y=302+46*sin(s*.81)+54*cos(3.8*u+s*.86)+29*sin(6*u-s)+transverse;
+      const {u, v, z} = b;
+      const main = b.group === 0;
+      const s = t * .46 + b.group * 2.3;
+
+      // A turn travels from the leading birds to the tail. Birds at the
+      // front can already be stretching away while the rear is still banking.
+      const phase = t * (main ? .71 : .61) - 1.65 * u + .16 * v
+        + (main ? 0 : 1.7) + .32 * sin(.28 * t + b.group);
+      const wave = .5 + .5 * cos(phase);
+      const gathered = wave * wave * (3 - 2 * wave);
+      const open = 1 - gathered;
+      const bank = 1.28 * sin(.9 * s + 3.5 * u) + .85 * u;
+      const across = v * (19 + 9 * cos(5 * u - s)) * (1 - .38 * Math.abs(u));
+      const depth = z * (8 + 5 * gathered);
+      const transverse = across * cos(bank) + depth * sin(bank);
+      const along = across * sin(bank) - depth * cos(bank);
+
+      // As the leaders wheel back, the ribbon folds over its own shadow.
+      // Its densely layered middle carries a trailing fringe of stragglers.
+      const fold = sin(4.7 * u + .72 * sin(s));
+      const billow = cos(5.1 * u - .58 * sin(s));
+      let x, y;
+      if (main) {
+        x = 414 + 100 * sin(.62 * s) + (115 + 270 * open) * u
+          + (23 + 22 * open) * fold + .72 * along;
+        y = 319 + 37 * sin(.81 * s) + (15 + 36 * open) * billow
+          - (10 + 29 * open + 11 * sin(s)) * sin(2.8 * u)
+          - 38 * gathered * Math.max(0, sin(3.8 * u)) ** 3
+          + (.69 + .31 * open) * transverse
+          + 15 * open * sin(6 * u - s);
       } else {
-        x=478+117*sin(t*.27+.3)+u*(53+92*sin(t*.31))+41*sin(4.2*u+t*.52)+transverse*.74;
-        y=157+51*sin(t*.34)+u*(125+17*cos(s))+26*cos(u*4.5-t*.43)+.58*along;
+        x = 469 + 109 * sin(.27 * t + .3) + u * (30 + 62 * sin(.31 * t))
+          + (17 + 26 * open) * fold + .72 * transverse;
+        y = 151 + 35 * sin(.34 * t) + u * (74 + 105 * open)
+          + 20 * billow + .63 * along;
       }
       x+=6*sin(t*1.2+2*v+3*u)+2.1*sin(b.phase+t*1.5);
       y+=5*cos(t*1.1+z+4*u)+1.9*cos(b.phase+t*1.3);
@@ -142,15 +162,20 @@
     ctx.globalAlpha=1; ctx.drawImage(sky,0,0);
     ctx.fillStyle=birdColor;
     for(let group=0;group<4;group++) {
-      ctx.globalAlpha=.55+.12*group;
+      ctx.globalAlpha=.68+.10*group;
       ctx.beginPath();
       for(let i=group;i<count;i+=4) {
+        // Short paths keep overlapping wings cheap to rasterize in dense folds.
+        if ((i - group) % 256 === 0 && i !== group) {
+          ctx.fill();
+          ctx.beginPath();
+        }
         const b=birds[i], wing=sin(b.phase*5+t*15), span=b.size*(1.03+.43*wing);
         const tilt=.30*sin(b.u*4+t*.8)+.12*b.z, lift=b.size*(.15+.69*wing);
         ctx.moveTo(b.x-span,b.y-lift-span*tilt);
-        ctx.lineTo(b.x,b.y+.64);
+        ctx.lineTo(b.x,b.y+.76*b.size);
         ctx.lineTo(b.x+span,b.y-lift+span*tilt);
-        ctx.lineTo(b.x,b.y-.71); ctx.closePath();
+        ctx.lineTo(b.x,b.y-.67*b.size); ctx.closePath();
       }
       ctx.fill();
     }
@@ -165,7 +190,7 @@
   function animate(now) {
     frame=0;
     if(paused||document.hidden||!visible)return;
-    const dt=last===null?0:Math.min(.05,(now-last)/1000);
+    const dt=last===null?0:Math.min(.10,(now-last)/1000);
     last=now; t+=dt; update(dt); draw(); frame=requestAnimationFrame(animate);
   }
   function schedule() {

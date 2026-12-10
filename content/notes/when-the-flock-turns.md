@@ -1,6 +1,8 @@
 ---
 title: When the flock turns
-description: A dusk sky, 8,400 simulated starlings, and a flock you can startle with a tap.
+description: >-
+  A dusk sky, 14,400 simulated starlings, and a flock you can startle with a
+  tap.
 date: '2026-12-10'
 tags:
   - Simulation
@@ -11,9 +13,9 @@ publishedAt: '2026-12-10T17:02:02.494Z'
 ---
 A still from a starling murmuration caught my eye. Low over the trees, the birds made a shape dark enough to look solid. Just above it, a thin curl of birds almost disappeared into the sky. I wanted to draw both textures with the same little pair of wings.
 
-Watch the lower flock as it banks. A dark seam travels along it. Pause there and look at the loose birds around the edges. In this model the birds occupy a folded sheet with a little depth. Where you see the sheet edge-on, several birds fall along the same line of sight. The seam can darken without a single bird joining the flock.
+Watch the lower flock for ten seconds. It bunches into a dark knot with a few loose birds at its edges. One end then pulls away into a long ribbon while the other is still turning. The upper flock banks a little later, so you can often see a tight fold and an open one in the same sky.
 
-![Two stills from the simulation showing a gap opening in the lower flock after a disturbance.](/notes/starling-ripple.webp)
+![Two frames four seconds apart. The lower flock opens from a dense knot on the left into a long ribbon on the right.](/notes/starling-fold.webp)
 
 Tap a dense patch, or use **Startle flock**. The birds nearest the disturbance peel away first. For a moment you can see the sky through the hole they leave. Then the two sides curl back together.
 
