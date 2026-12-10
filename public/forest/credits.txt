@@ -1,0 +1,11 @@
+Forest surfaces and foliage use CC0 photographic textures from Poly Haven.
+https://polyhaven.com/license
+
+Bark Brown 02       https://polyhaven.com/a/bark_brown_02
+Forest Leaves 03    https://polyhaven.com/a/forest_leaves_03
+Forest Ground 04    https://polyhaven.com/a/forest_ground_04
+Island Tree 01      https://polyhaven.com/a/island_tree_01
+Fir Tree 01         https://polyhaven.com/a/fir_tree_01
+Fern 02             https://polyhaven.com/a/fern_02
+
+Leaf, twig and frond cutouts are recolored and arranged into the foliage atlas.

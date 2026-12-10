@@ -1,0 +1,205 @@
+body:has(.forest-walk) {
+  background: #25372e;
+  overflow: hidden;
+}
+body:has(.forest-walk) :is(.mast, .footer, .skip) {
+  display: none;
+}
+.forest-walk {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #263b30;
+  color: #fffbed;
+}
+.forest-walk::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 20, 16, 0.53),
+    transparent 17%,
+    transparent 70%,
+    rgba(9, 18, 16, 0.62)
+  );
+}
+.forest-walk canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -4px;
+}
+.forest-walk canvas:active {
+  cursor: grabbing;
+}
+.forest-header,
+.forest-location,
+.walk-help,
+.walk-pad,
+.forest-status,
+.forest-nojs {
+  position: absolute;
+  z-index: 2;
+}
+.forest-header {
+  top: max(20px, env(safe-area-inset-top));
+  left: max(3.5vw, 18px);
+  right: max(3.5vw, 18px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+.forest-header h1 {
+  font: italic clamp(22px, 2vw, 34px)/1.1 var(--display);
+  text-shadow: 0 1px 6px #152019;
+}
+.forest-header nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+.forest-header a,
+.forest-walk button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 3px;
+  border: 1px solid #f8f4db69;
+  color: #fffbed;
+  background: #19291fd9;
+  font: 400 0.83rem var(--body);
+}
+.forest-header a:hover,
+.forest-walk button:hover {
+  background: #344636;
+  color: white;
+  border-color: #fffbed;
+}
+.forest-walk :focus-visible {
+  outline: 2px solid #fff4ac;
+}
+.forest-location {
+  left: max(3.5vw, 18px);
+  bottom: max(4.5vh, 22px);
+  pointer-events: none;
+}
+.forest-location span {
+  font: 0.81rem/1.4 var(--mono);
+  letter-spacing: 0.06em;
+}
+.forest-location h2 {
+  font-size: clamp(48px, 5.9vw, 91px);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-top: 0.15em;
+}
+.walk-help {
+  right: max(3.5vw, 18px);
+  bottom: max(4.5vh, 22px);
+  font-size: 0.86rem;
+  text-shadow: 0 1px 4px #112117;
+  pointer-events: none;
+}
+.walk-help i {
+  display: inline-block;
+  width: 1px;
+  height: 0.95em;
+  background: #ebebd899;
+  margin: 0 0.5em;
+  vertical-align: middle;
+}
+.walk-pad,
+.touch-help {
+  display: none;
+}
+.forest-status,
+.forest-nojs {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: min(90vw, 28rem);
+  text-align: center;
+  padding: 16px 20px;
+  background: #1c2a21ec;
+  border-radius: 3px;
+}
+.forest-status button {
+  margin-top: 12px;
+}
+.forest-nojs {
+  z-index: 3;
+}
+@media (pointer: coarse), (any-pointer: coarse) {
+  .walk-pad:not([hidden]) {
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    touch-action: none;
+    user-select: none;
+    bottom: max(env(safe-area-inset-bottom), 22px);
+    left: max(3.5vw, 18px);
+    border-radius: 50%;
+    background: #14271a70;
+    border: 1px solid #f4f3dca8;
+  }
+  .pad-ticks {
+    width: 84%;
+    height: 84%;
+    border-radius: 50%;
+    border: 1px dashed #fffad85c;
+  }
+  .pad-knob {
+    position: absolute;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: #f8f4d4bf;
+    border: 1px solid #fffbe7;
+    transform: translate(var(--x, 0px), var(--y, 0px));
+  }
+  .forest-location {
+    bottom: calc(max(env(safe-area-inset-bottom), 22px) + 134px);
+  }
+  .touch-help {
+    display: block;
+  }
+  .desk-help {
+    display: none;
+  }
+  .walk-help {
+    bottom: max(29px, env(safe-area-inset-bottom));
+    text-align: right;
+  }
+}
+@media (max-width: 700px) {
+  .forest-header {
+    top: max(13px, env(safe-area-inset-top));
+  }
+  .forest-header nav {
+    gap: 4px;
+  }
+  .forest-header a,
+  .forest-header button {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 800px) and (pointer: fine) {
+  .forest-location {
+    bottom: 70px;
+  }
+  .walk-help {
+    left: max(3.5vw, 18px);
+  }
+}

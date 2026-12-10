@@ -27,7 +27,8 @@
     "next": "^16.2.6",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "js-yaml": "^4.3.3"
+    "js-yaml": "^4.3.3",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/katex": "^0.16",
@@ -35,6 +36,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "^16.2.6",
     "playwright-core": "^1.56",

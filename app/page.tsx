@@ -47,6 +47,15 @@ export default function Home() {
           />
         </div>
       </section>
+      <section className="forest-door" id="forest" aria-labelledby="forest-title">
+        <a href="/forest" aria-labelledby="forest-title forest-enter">
+          <div className="forest-door-copy">
+            <h2 id="forest-title">Beth bots forest</h2>
+            <p>Step into a different woodland each time you visit.</p>
+          </div>
+          <span id="forest-enter">Enter the forest</span>
+        </a>
+      </section>
       <section className="bench">
         <div className="sectionhead">
           <h2>Selected work</h2>

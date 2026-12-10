@@ -38,6 +38,7 @@ const urls = [
   "/work",
   "/writing",
   "/guestbook",
+  "/forest",
   "/",
   ...sections.map((s) => "/" + s),
   ...all

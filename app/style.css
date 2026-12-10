@@ -646,3 +646,17 @@ h3 {
 .flock-status {
   font-size: 14px;
 }
+
+.forest-door { margin-top: 30px; scroll-margin: 18px; }
+.forest-door a { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; min-height:225px;
+  padding:clamp(22px,3.6vw,54px); background:#263b30 linear-gradient(100deg,#18271edb,#1c2b1f55);
+  background-image:linear-gradient(90deg,#13241de8 0%,#16251d66 65%,#1c281a80),
+    url("/forest/entrance.webp"); background-size:cover; background-position:center 53%; color:#fffbed; }
+.forest-door h2 { font:400 clamp(44px,5.5vw,80px)/1 var(--display); letter-spacing:-.035em; }
+.forest-door p { margin-top:10px; font-size:1rem; }
+#forest-enter { flex:none; border-bottom:1px solid #e7e9ce99; font:.86rem var(--mono); padding-block:9px; }
+.forest-door a:hover #forest-enter { border-color:white; }
+@media(max-width:680px) {
+  .forest-door { margin-top:20px; }
+  .forest-door a { align-items:flex-start; justify-content:flex-end; flex-direction:column; gap:10px; min-height:235px; }
+}

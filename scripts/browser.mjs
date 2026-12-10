@@ -112,6 +112,80 @@ async function instrumentChecks(page) {
   );
 }
 
+async function forestChecks(page, touch) {
+  await visit(page, "/");
+  await page.locator(".forest-door a").click();
+  const location = page.locator(".forest-location h2");
+  await location.waitFor();
+  const first = await location.textContent();
+  // Sample only the scene so a moving thumb knob or a label cannot pass a walking check.
+  const view = () =>
+    page.screenshot({ clip: { x: 120, y: 160, width: 180, height: 160 } });
+  const initial = await view();
+  if (touch) {
+    const pad = page.locator(".walk-pad");
+    const { x, y, width, height } = await pad.boundingBox();
+    const point = { x: x + width / 2, y: y + height / 2, id: 1 };
+    const client = await page.context().newCDPSession(page);
+    const send = (type, touchPoints) =>
+      client.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await send("touchStart", [point]);
+    const pushed = { ...point, x: point.x + 22, y: point.y - 22 };
+    await send("touchMove", [pushed]);
+    await page.waitForTimeout(420);
+    assert.notDeepEqual(
+      await view(),
+      initial,
+      "The joystick must move the scene",
+    );
+    await send("touchStart", [pushed, { x: 235, y: 280, id: 2 }]);
+    await send("touchMove", [pushed, { x: 285, y: 300, id: 2 }]);
+    await send("touchEnd", []);
+    assert.equal(
+      await pad.evaluate((el) => el.style.getPropertyValue("--x")),
+      "0px",
+    );
+    const stopped = await view();
+    await page.waitForTimeout(150);
+    assert.deepEqual(
+      await view(),
+      stopped,
+      "Lifting the thumb must stop the walk",
+    );
+    await send("touchStart", [{ x: 235, y: 280, id: 2 }]);
+    await send("touchMove", [{ x: 180, y: 302, id: 2 }]);
+    await send("touchEnd", []);
+    assert.notDeepEqual(
+      await view(),
+      stopped,
+      "Dragging the scene must turn the view",
+    );
+    await client.detach();
+  } else {
+    await page.keyboard.down("ArrowUp");
+    await page.waitForTimeout(400);
+    await page.keyboard.up("ArrowUp");
+    const walked = await view();
+    assert.notDeepEqual(walked, initial, "Arrow keys must move the camera");
+    await page.keyboard.down("KeyQ");
+    await page.waitForTimeout(300);
+    await page.keyboard.up("KeyQ");
+    assert.notDeepEqual(
+      await view(),
+      walked,
+      "Keyboard turn must change the view",
+    );
+  }
+  await screenshot(page, touch ? "forest-mobile" : "forest-desktop");
+  await page.getByRole("button", { name: "Another forest" }).click();
+  await page.waitForFunction((name) => {
+    const next = document.querySelector(".forest-location h2")?.textContent;
+    return next && next !== name;
+  }, first);
+  await page.getByRole("link", { name: "Leave forest" }).click();
+  assert.equal(new URL(page.url()).hash, "#forest");
+}
+
 try {
   const desktop = await browser.newPage({
     viewport: { width: 1440, height: 1000 },
@@ -146,6 +220,7 @@ try {
   }
   for (const required of [
     labPath,
+    "/forest",
     "/workshop/matchday-picks",
     "/notes/near-miss",
   ]) {
@@ -154,6 +229,8 @@ try {
   await visit(desktop, labPath);
   await instrumentChecks(desktop);
   await screenshot(desktop, "lab-desktop");
+
+  await forestChecks(desktop, false);
 
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -180,9 +257,10 @@ try {
   for (const route of pages) await visit(mobile, route);
   await visit(mobile, labPath);
   await screenshot(mobile, "lab-mobile");
+  await forestChecks(mobile, true);
   assert.deepEqual([...errors], [], "Browser errors");
   console.log(
-    `Checked ${pages.size} pages on desktop and mobile. Keyboard navigation and instrument checks passed. Screenshots: ${output}`,
+    `Checked ${pages.size} pages on desktop and mobile. Keyboard navigation, instrument and forest walk checks passed. Screenshots: ${output}`,
   );
 } finally {
   await browser.close();
