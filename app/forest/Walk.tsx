@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { biomes, type Biome } from "./biomes";
 import type { createWorld, WorldTextures } from "./world";
 
+import FieldJournal from "./FieldJournal";
+import { createJournal, type JournalSnapshot } from "./journal";
+
 const keysForWalking = new Set([
   "ArrowLeft",
   "ArrowRight",
@@ -20,10 +23,42 @@ const keysForWalking = new Set([
 export default function Walk() {
   const canvas = useRef<HTMLCanvasElement>(null),
     stick = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const journal = useRef<ReturnType<typeof createJournal> | null>(null),
+    sync = useRef<(() => void) | null>(null);
+  const [book, setBook] = useState<JournalSnapshot | null>(null),
+    [notice, setNotice] = useState("");
+  useEffect(() => {
+    let timeout = 0;
+    const data = createJournal(
+      (title) => {
+        setNotice(title);
+        clearTimeout(timeout);
+        timeout = window.setTimeout(() => setNotice(""), 4200);
+      },
+      () => {
+        if (dialog.current?.open) setBook(data.snapshot());
+      },
+    );
+    journal.current = data;
+    return () => {
+      data.dispose();
+      clearTimeout(timeout);
+      journal.current = null;
+    };
+  }, []);
+  function openBook() {
+    if (!dialog.current || !journal.current) return;
+    dialog.current.showModal();
+    sync.current?.();
+    setBook(journal.current.snapshot());
+  }
   const previous = useRef<Biome | null>(null);
+  const [animal, setAnimal] = useState("");
   const [visit, setVisit] = useState(0);
   const [state, setState] = useState<{ biome?: Biome; error?: string }>({});
   function enterAgain() {
+    setAnimal("");
     setState({});
     setVisit((n) => n + 1);
   }
@@ -49,22 +84,34 @@ export default function Walk() {
     const pool = biomes.filter((b) => b !== previous.current);
     const biome = pool[Math.floor((random[0] / 4294967296) * pool.length)];
 
+    let timer = 0,
+      epoch = 0,
+      pausedAt: number | null = null,
+      pageAway = false,
+      interrupted = false;
     function tick(now: number) {
       frame = 0;
       const key = (a: string, b?: string) =>
         Number(keys.has(a) || (b && keys.has(b)) || false);
-      const right =
-        stickX + key("ArrowRight", "KeyD") - key("ArrowLeft", "KeyA");
+      const right = stickX + key("KeyD") - key("KeyA");
       const forward =
         -stickY + key("ArrowUp", "KeyW") - key("ArrowDown", "KeyS");
-      const turn = key("KeyQ") - key("KeyE");
-      if (!world || (!right && !forward && !turn)) return;
-      world.walk({ right, forward, turn }, Math.min(0.07, (now - last) / 1000));
+      const turn = key("ArrowLeft", "KeyQ") - key("ArrowRight", "KeyE");
+      if (!world || pausedAt !== null || interrupted) return;
+      const { sleep, distance } = world.update(
+        { right, forward, turn },
+        Math.min(0.07, (now - last) / 1000),
+        (now - epoch) / 1000,
+      );
+      journal.current?.walk(distance);
       last = now;
-      frame = requestAnimationFrame(tick);
+      if (right || forward || turn || sleep === 0)
+        frame = requestAnimationFrame(tick);
+      else timer = window.setTimeout(wake, sleep * 1000);
     }
     function wake() {
-      if (!frame && world) {
+      clearTimeout(timer);
+      if (!frame && world && pausedAt === null && !interrupted) {
         last = performance.now();
         frame = requestAnimationFrame(tick);
       }
@@ -76,10 +123,14 @@ export default function Walk() {
       pad.style.setProperty("--x", "0px");
       pad.style.setProperty("--y", "0px");
     }
-    function stop() {
+    function clearInput() {
       keys.clear();
       resetStick();
       dragId = null;
+    }
+    function stop() {
+      clearInput();
+      clearTimeout(timer);
       cancelAnimationFrame(frame);
       frame = 0;
     }
@@ -88,6 +139,8 @@ export default function Walk() {
       (e) => {
         if (
           !world ||
+          pausedAt !== null ||
+          interrupted ||
           !keysForWalking.has(e.code) ||
           e.altKey ||
           e.ctrlKey ||
@@ -107,11 +160,36 @@ export default function Walk() {
       },
       options,
     );
-    window.addEventListener("blur", stop, options);
-    document.addEventListener(
-      "visibilitychange",
+    window.addEventListener("blur", clearInput, options);
+    function syncActivity() {
+      if (!world) return;
+      const now = performance.now();
+      if (document.hidden || dialog.current?.open || interrupted || pageAway) {
+        if (pausedAt === null) pausedAt = now;
+        stop();
+        journal.current?.pause();
+      } else {
+        if (pausedAt !== null) epoch += now - pausedAt;
+        pausedAt = null;
+        journal.current?.start();
+        wake();
+      }
+    }
+    sync.current = syncActivity;
+    document.addEventListener("visibilitychange", syncActivity, options);
+    window.addEventListener(
+      "pagehide",
       () => {
-        if (document.hidden) stop();
+        pageAway = true;
+        syncActivity();
+      },
+      options,
+    );
+    window.addEventListener(
+      "pageshow",
+      () => {
+        pageAway = false;
+        syncActivity();
       },
       options,
     );
@@ -132,6 +210,7 @@ export default function Walk() {
       (e) => {
         if (e.pointerId !== dragId) return;
         world?.look(e.clientX - lastX, e.clientY - lastY);
+        wake();
         lastX = e.clientX;
         lastY = e.clientY;
       },
@@ -180,6 +259,9 @@ export default function Walk() {
       (e) => {
         e.preventDefault();
         stop();
+        interrupted = true;
+        syncActivity();
+        setAnimal("");
         setState({ error: "The 3D view was interrupted." });
       },
       options,
@@ -195,10 +277,21 @@ export default function Walk() {
           Object.values(textures).forEach((t) => t.dispose());
           return;
         }
-        world = engine.createWorld(screen, biome, random[1], textures);
+        world = engine.createWorld(
+          screen,
+          biome,
+          random[1],
+          textures,
+          (name) => {
+            setAnimal(name);
+            if (name) journal.current?.spot(name);
+          },
+        );
         world.resize();
         previous.current = biome;
         setState({ biome });
+        epoch = performance.now();
+        syncActivity();
       } catch {
         if (alive)
           setState({
@@ -212,6 +305,8 @@ export default function Walk() {
       alive = false;
       events.abort();
       observer.disconnect();
+      sync.current = null;
+      journal.current?.pause();
       stop();
       world?.dispose();
       if (textures) Object.values(textures).forEach((t) => t.dispose());
@@ -224,7 +319,7 @@ export default function Walk() {
         key={visit}
         ref={canvas}
         tabIndex={0}
-        aria-label="3D forest. Use the arrow keys to walk and Q or E to turn."
+        aria-label="3D forest. Up and down arrows walk forward and backward. Left and right arrows turn."
       />
       <div className="forest-header">
         <h1>Beth bots forest</h1>
@@ -233,6 +328,35 @@ export default function Walk() {
           <a href="/#forest">Leave forest</a>
         </nav>
       </div>
+      {state.biome && (
+        <button
+          className="journal-trigger"
+          onClick={openBook}
+          aria-haspopup="dialog"
+        >
+          <svg
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.3"
+          >
+            <path d="M2 4c3-1 5-1 8 1 3-2 5-2 8-1v12c-3-1-5-1-8 1-3-2-5-2-8-1zM10 5v12" />
+          </svg>
+          Field journal
+        </button>
+      )}
+      <FieldJournal
+        dialog={dialog}
+        book={book}
+        onClose={() => sync.current?.()}
+      />
+      <p className="journal-toast" role="status">
+        {notice && <span>Unlocked · {notice}</span>}
+      </p>
+      <p className="forest-sighting" role="status" aria-live="polite">
+        {animal && <span>{animal}</span>}
+      </p>
       <div className="forest-location" aria-live="polite">
         {state.biome && (
           <>
@@ -253,7 +377,7 @@ export default function Walk() {
       {state.biome && (
         <p className="walk-help">
           <span className="desk-help">
-            Arrow keys to walk <i /> Drag or press Q / E to look
+            ↑ ↓ Walk <i /> ← → Turn <i /> Drag to look
           </span>
           <span className="touch-help">
             Use the circle to walk

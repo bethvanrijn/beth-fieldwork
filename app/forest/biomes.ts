@@ -60,3 +60,11 @@ export function cellSeed(x: number, z: number, seed: number) {
   h = Math.imul(h ^ (h >>> 16), 0x21f0aaad);
   return h ^ (h >>> 15);
 }
+
+export const fauna = {
+  patagonia: ["Huemul", "Magellanic woodpecker"],
+  valdivia: ["Southern pudú", "Chucao tapaculo"],
+  amazon: ["Lowland tapir", "Scarlet macaw"],
+  north: ["Black-tailed deer", "Steller’s jay"],
+} as const satisfies Record<Biome["id"], readonly [string, string]>;
+export type Species = (typeof fauna)[Biome["id"]][number];

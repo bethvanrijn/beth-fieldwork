@@ -113,15 +113,40 @@ async function instrumentChecks(page) {
 }
 
 async function forestChecks(page, touch) {
+  // Read the rendered camera, so a passing animal cannot be mistaken for player movement.
+  await page.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype,
+      viewMatrices = new WeakSet();
+    const getLocation = gl.getUniformLocation,
+      upload = gl.uniformMatrix4fv;
+    gl.getUniformLocation = function (program, name) {
+      const loc = getLocation.call(this, program, name);
+      if (loc && name === "viewMatrix") viewMatrices.add(loc);
+      return loc;
+    };
+    gl.uniformMatrix4fv = function (loc, transpose, m, ...rest) {
+      if (viewMatrices.has(loc)) {
+        const eye = (i) =>
+          -(m[i] * m[12] + m[i + 1] * m[13] + m[i + 2] * m[14]);
+        if (Math.abs(eye(4) - 1.62) < 0.001)
+          window.forestCamera = {
+            x: eye(0),
+            z: eye(8),
+            yaw: Math.atan2(m[2], m[10]),
+          };
+      }
+      return upload.call(this, loc, transpose, m, ...rest);
+    };
+  });
   await visit(page, "/");
   await page.locator(".forest-door a").click();
   const location = page.locator(".forest-location h2");
   await location.waitFor();
   const first = await location.textContent();
-  // Sample only the scene so a moving thumb knob or a label cannot pass a walking check.
-  const view = () =>
-    page.screenshot({ clip: { x: 120, y: 160, width: 180, height: 160 } });
-  const initial = await view();
+  const camera = () => page.evaluate(() => window.forestCamera);
+  const initial = await camera();
+  const travelled = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  assert.ok(initial, "The forest must render an eye-level camera");
   if (touch) {
     const pad = page.locator(".walk-pad");
     const { x, y, width, height } = await pad.boundingBox();
@@ -133,10 +158,9 @@ async function forestChecks(page, touch) {
     const pushed = { ...point, x: point.x + 22, y: point.y - 22 };
     await send("touchMove", [pushed]);
     await page.waitForTimeout(420);
-    assert.notDeepEqual(
-      await view(),
-      initial,
-      "The joystick must move the scene",
+    assert.ok(
+      travelled(await camera(), initial) > 0.04,
+      "The joystick must move the camera",
     );
     await send("touchStart", [pushed, { x: 235, y: 280, id: 2 }]);
     await send("touchMove", [pushed, { x: 285, y: 300, id: 2 }]);
@@ -145,43 +169,77 @@ async function forestChecks(page, touch) {
       await pad.evaluate((el) => el.style.getPropertyValue("--x")),
       "0px",
     );
-    const stopped = await view();
+    const stopped = await camera();
     await page.waitForTimeout(150);
     assert.deepEqual(
-      await view(),
+      await camera(),
       stopped,
       "Lifting the thumb must stop the walk",
     );
     await send("touchStart", [{ x: 235, y: 280, id: 2 }]);
     await send("touchMove", [{ x: 180, y: 302, id: 2 }]);
     await send("touchEnd", []);
-    assert.notDeepEqual(
-      await view(),
-      stopped,
-      "Dragging the scene must turn the view",
+    const turned = await camera();
+    assert.ok(
+      Math.abs(turned.yaw - stopped.yaw) > 0.05 &&
+        travelled(turned, stopped) < 0.001,
+      "Dragging the scene must turn in place",
     );
     await client.detach();
   } else {
     await page.keyboard.down("ArrowUp");
-    await page.waitForTimeout(400);
-    await page.keyboard.up("ArrowUp");
-    const walked = await view();
-    assert.notDeepEqual(walked, initial, "Arrow keys must move the camera");
-    await page.keyboard.down("KeyQ");
-    await page.waitForTimeout(300);
-    await page.keyboard.up("KeyQ");
-    assert.notDeepEqual(
-      await view(),
-      walked,
-      "Keyboard turn must change the view",
+    await page.waitForFunction(
+      (z) => window.forestCamera.z < z - 1.1,
+      initial.z,
     );
+    await page.keyboard.up("ArrowUp");
+    const walked = await camera();
+    assert.ok(
+      walked.z < initial.z - 0.04 && Math.abs(walked.x - initial.x) < 0.001,
+      "Up must walk forward",
+    );
+    for (const [key, sign] of [
+      ["ArrowLeft", 1],
+      ["ArrowRight", -1],
+    ]) {
+      const before = await camera();
+      await page.keyboard.down(key);
+      await page.waitForFunction(
+        ({ yaw, sign }) => (window.forestCamera.yaw - yaw) * sign > 0.08,
+        { yaw: before.yaw, sign },
+      );
+      await page.keyboard.up(key);
+      assert.ok(
+        travelled(await camera(), before) < 0.001,
+        key + " must turn in place",
+      );
+    }
   }
   await screenshot(page, touch ? "forest-mobile" : "forest-desktop");
+  const journal = page.getByRole("dialog", { name: "Field journal" });
+  await page.getByRole("button", { name: "Field journal" }).click();
+  assert.ok(await journal.isVisible());
+  const distance = () =>
+    journal
+      .locator("dt")
+      .filter({ hasText: "Distance walked" })
+      .evaluate((el) => el.nextElementSibling.textContent);
+  const logged = await distance();
+  if (!touch) assert.notEqual(logged, "0 m", "Walking must be recorded");
+  await screenshot(page, touch ? "journal-mobile" : "journal-desktop");
+  await journal.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Another forest" }).click();
   await page.waitForFunction((name) => {
     const next = document.querySelector(".forest-location h2")?.textContent;
     return next && next !== name;
   }, first);
+  await page.getByRole("button", { name: "Field journal" }).click();
+  assert.equal(
+    await distance(),
+    logged,
+    "Walking distance carries across forests",
+  );
+  await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Leave forest" }).click();
   assert.equal(new URL(page.url()).hash, "#forest");
 }

@@ -30,8 +30,10 @@ import {
   type BufferGeometry,
   type Material,
 } from "three";
-import { cellSeed, randomFrom, type Biome } from "./biomes";
+import { cellSeed, randomFrom, type Biome, type Species } from "./biomes";
 import { fallenBranch, treeModel, understoryModel } from "./botany";
+
+import { createWildlife, type Obstacle } from "./wildlife";
 
 export interface WalkInput {
   right: number;
@@ -106,6 +108,7 @@ export function createWorld(
   b: Biome,
   seed: number,
   maps: WorldTextures,
+  sighting: (name: Species | "") => void,
 ) {
   const mobile = matchMedia("(pointer: coarse)").matches;
   const renderer = new WebGLRenderer({
@@ -308,7 +311,19 @@ export function createWorld(
     false,
   );
 
-  const blockers: { x: number; z: number; radius: number }[] = [];
+  const blockers: Obstacle[] = [],
+    cover: Obstacle[] = [];
+  const wildlife = createWildlife(
+    scene,
+    camera,
+    b,
+    seed,
+    blockers,
+    cover,
+    contactMap,
+    renderer.getContext() as WebGL2RenderingContext,
+    sighting,
+  );
   function instance(
     m: Batch,
     x: number,
@@ -335,6 +350,7 @@ export function createWorld(
       m.count = 0;
     });
     blockers.length = 0;
+    cover.length = 0;
     // Absolute cell coordinates reproduce the same grove after walking away and back.
     for (let dx = -11; dx <= 11; dx++)
       for (let dz = -11; dz <= 11; dz++) {
@@ -392,22 +408,39 @@ export function createWorld(
           const variety = Math.floor(r() * 3),
             rotation = r() * tau,
             size = 0.4 + r() ** 1.5 * (b.id === "amazon" ? 1.3 : 1.05);
-          if (Math.hypot(xx, zz) > 1.25 + size * 1.5)
+          if (Math.hypot(xx, zz) > 1.25 + size * 1.5) {
             instance(plants[variety], xx, -0.018, zz, rotation, size);
+            if (distance < 10 && size > 0.65)
+              cover.push({ x: xx, z: zz, radius: size * 0.64 });
+          }
         }
-        if (r() < 0.43)
-          instance(
-            rock,
-            x + 1.8,
-            -0.12,
-            z + 1.1,
-            r() * tau,
-            0.32 + r() * 0.94,
-            0.23 + r() * 0.48,
-            0.43 + r() * 0.64,
-          );
-        if (r() < 0.16)
-          instance(log, x - 1, 0.12, z - 1.6, r() * tau, 0.7 + r() * 0.7);
+        if (r() < 0.43) {
+          const facing = r() * tau,
+            width = 0.32 + r() * 0.94,
+            height = 0.23 + r() * 0.48,
+            depth = 0.43 + r() * 0.64;
+          instance(rock, x + 1.8, -0.12, z + 1.1, facing, width, height, depth);
+          if (distance < 10)
+            cover.push({
+              x: x + 1.8,
+              z: z + 1.1,
+              radius: Math.max(width, depth) * 0.85,
+              solid: true,
+            });
+        }
+        if (r() < 0.16) {
+          const facing = r() * tau,
+            size = 0.7 + r() * 0.7;
+          instance(log, x - 1, 0.12, z - 1.6, facing, size);
+          if (distance < 10)
+            for (const along of [-1.5, 0, 1.5])
+              cover.push({
+                x: x - 1 + along * size * Math.cos(facing),
+                z: z - 1.6 - along * size * Math.sin(facing),
+                radius: 0.65 * size,
+                solid: true,
+              });
+        }
       }
     batches.forEach((m) => {
       m.instanceMatrix.needsUpdate = true;
@@ -419,14 +452,18 @@ export function createWorld(
       .addScaledVector(sunDirection, 60);
     renderer.shadowMap.needsUpdate = true;
   }
-  function draw() {
+  function updateCamera() {
     if (
       cx !== Math.round(camera.position.x / b.spacing) ||
       cz !== Math.round(camera.position.z / b.spacing)
     )
       populate();
     camera.rotation.set(pitch, yaw, 0);
+    camera.updateMatrixWorld();
     backdrop.position.copy(camera.position);
+  }
+  function draw() {
+    updateCamera();
     renderer.render(scene, camera);
   }
   function resize() {
@@ -441,15 +478,16 @@ export function createWorld(
   function look(x: number, y: number) {
     yaw -= x * 0.004;
     pitch = clamp(pitch - y * 0.0033, -1.13, 1.23);
-    draw();
   }
   function open(x: number, z: number) {
     return !blockers.some(
       (o) => (x - o.x) ** 2 + (z - o.z) ** 2 < o.radius ** 2,
     );
   }
-  function walk(input: WalkInput, dt: number) {
+  function update(input: WalkInput, dt: number, time: number) {
     const { right, forward, turn } = input;
+    const oldX = camera.position.x,
+      oldZ = camera.position.z;
     yaw += turn * dt * 1.5;
     const speed = (dt * 3.3) / Math.max(1, Math.hypot(right, forward));
     const x =
@@ -460,9 +498,16 @@ export function createWorld(
       (-right * Math.sin(yaw) - forward * Math.cos(yaw)) * speed;
     if (open(x, camera.position.z)) camera.position.x = x;
     if (open(camera.position.x, z)) camera.position.z = z;
-    draw();
+    updateCamera();
+    const sleep = wildlife.update(time, yaw);
+    renderer.render(scene, camera);
+    return {
+      sleep,
+      distance: Math.hypot(camera.position.x - oldX, camera.position.z - oldZ),
+    };
   }
   function dispose() {
+    wildlife.dispose();
     const geometries = new Set<BufferGeometry>(),
       materials = new Set<Material>();
     scene.traverse((obj) => {
@@ -481,5 +526,5 @@ export function createWorld(
     renderer.dispose();
     renderer.forceContextLoss();
   }
-  return { resize, look, walk, dispose };
+  return { resize, look, update, dispose };
 }

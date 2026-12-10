@@ -11,7 +11,7 @@
     "build": "pnpm validate:content && next build && tsx scripts/interfaces.ts && node scripts/externalize-scripts.mjs && node scripts/audit.mjs",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "pnpm test:content && node --test scripts/guestbook.test.mjs",
+    "test": "pnpm test:content && node --test scripts/guestbook.test.mjs && tsx --test scripts/forest-journal.test.mjs",
     "test:content": "node --experimental-strip-types --test scripts/content.test.mjs",
     "content": "node --experimental-strip-types scripts/publish.mjs",
     "validate:content": "node --experimental-strip-types scripts/validate-content.mjs"
