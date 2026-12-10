@@ -623,3 +623,26 @@ h3 {
     padding: 5px 0;
   }
 }
+
+#starling-murmuration {
+  margin: 0 0 1.5rem;
+}
+#starling-murmuration canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  cursor: crosshair;
+}
+#starling-murmuration figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+  margin-top: .65rem;
+}
+#starling-murmuration button {
+  border: 0;
+}
+.flock-status {
+  font-size: 14px;
+}

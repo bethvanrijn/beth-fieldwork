@@ -1,3 +1,4 @@
+import Script from "next/script";
 import { entries } from "./content";
 import { LabInstrument } from "./Instrument";
 import { Plate } from "./Plate";
@@ -17,6 +18,19 @@ export function Article({ item }: { item: Item }) {
       )}
       {item.section === "workshop" && item.slug === "matchday-picks" && (
         <MatchDemo />
+      )}
+      {item.section === "notes" && item.slug === "when-the-flock-turns" && (
+        <>
+          <figure id="starling-murmuration" hidden>
+            <canvas width="900" height="540" role="img" aria-label="Two flocks of starlings banking over a ridge at dusk" />
+            <figcaption>
+              <button className="button" type="button" data-play="">Pause</button>
+              <button className="button" type="button" data-turn="">Startle flock</button>
+              <span role="status" className="flock-status" />
+            </figcaption>
+          </figure>
+          <Script strategy="afterInteractive" src="/experiments/starling-murmuration.js" />
+        </>
       )}
       <div className="prose" dangerouslySetInnerHTML={{ __html: item.html }} />
       {item.links?.length > 0 && (
