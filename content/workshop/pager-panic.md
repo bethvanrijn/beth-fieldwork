@@ -11,7 +11,7 @@ tags:
 status: published
 links:
   - label: Play Pager Panic
-    url: https://pager-panic.vercel.app
+    url: https://pager-panic.bethbot.dev
   - label: Source and storyboard
     url: https://github.com/bethvanrijn/pager-panic
 lifecycle: shipped
@@ -19,7 +19,7 @@ lifecycle: shipped
 
 The city's scheduling AI checked tomorrow, found no available slots and sent a receipt printer to cancel it. Nell, the developer on call, has until six to keep the public alarm clock running. Somewhere down the road a bus driver is relying on her.
 
-I wanted the part of a crowd-runner ad where you see a box marked with a number and know exactly what you'd do with the next three seconds. You aim the whole crew by moving sideways. It does the shooting. [Play Pager Panic](https://pager-panic.vercel.app).
+I wanted the part of a crowd-runner ad where you see a box marked with a number and know exactly what you'd do with the next three seconds. You aim the whole crew by moving sideways. It does the shooting. [Play Pager Panic](https://pager-panic.bethbot.dev).
 
 ![Four original storyboard thumbnails show Nell alone, her first recruits, an oversized supervisor and the orbital army.](/illustrations/pager-panic/storyboard.webp)
 
