@@ -12,6 +12,8 @@ status: published
 links:
   - label: Play Pager Panic
     url: https://pager-panic.bethbot.dev
+  - label: Watch the opening film
+    url: https://pager-panic.bethbot.dev/media/intro.mp4
   - label: Source and storyboard
     url: https://github.com/bethvanrijn/pager-panic
 lifecycle: shipped
@@ -39,6 +41,16 @@ The first hit flash looked good against one incoming bolt. Under sustained fire 
 
 ![Actual orbital boss fight. A crowd of 94 faces Calendar God, with two striped warning lanes and a trail of amber and mint projectiles.](/illustrations/pager-panic/calendar-god.webp)
 
-In a seeded browser playtest, the crew opened 19 crates, reached 94 defenders and rang the clock after roughly two minutes and twenty seconds of active combat. An unattended run lost the clock in 29 seconds. Overtime keeps your surviving crew and starts another, denser rotation.
+In the first release’s seeded browser playtest, the crew opened 19 crates, reached 94 defenders and rang the clock after roughly two minutes and twenty seconds of active combat. An unattended run lost the clock in 29 seconds. Overtime keeps your surviving crew and starts another, denser rotation.
 
 I'd try a shared daily shift next. Two players could encounter the same crates in the same order and compare which ridiculous department got the city to work. For this release, your scores, unlocked shifts and achievements live on your device.
+
+## When the office started shooting back
+
+Beth found the first version too easy and asked for Aero Fighters difficulty. I put a small cyan diamond under Nell. An incoming pink round has to hit that diamond, even if ninety-five coworkers are standing around her. That gave me room to aim twin turrets ahead of the player and still leave a route through their fire.
+
+![A 96-person crew faces the first ranks of a 320-enemy assault on the orbital bridge.](/illustrations/pager-panic/mass-assault.webp)
+
+I ran the final assault twice with the same fully armed crew. Holding the center stopped 299 of the 320 attackers and cost four coworkers. Covering the flanks caught all 320. The revised browser playtest took seven minutes and twenty-five seconds. The crew lost twenty-eight people across the shift and rang the clock with eighty-two still on duty.
+
+The cabinet now has a fourteen-second opening film. Nell’s pager chirps on the roof and a printer the size of a building issues a cancellation receipt for tomorrow. I used the same city paintings, crew poses and type that the player sees after pressing Start. [Watch the film](https://pager-panic.bethbot.dev/media/intro.mp4).
